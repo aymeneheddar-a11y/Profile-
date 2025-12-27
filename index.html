@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Studio Portfolio | المصممة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-color: #f4f4f5; /* رمادي فاتح جداً */
+            --text-main: #18181b; /* ليس أسود كامل بل رمادي غامق */
+            --text-secondary: #52525b;
+            --accent: #6366f1; /* لون نيلي (Indigo) مميز */
+            --glass-card: rgba(255, 255, 255, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.9);
+            --shadow: 0 10px 30px -10px rgba(0,0,0,0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tajawal', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* حاوية الـ 3D الخلفية */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            /* تدرج لوني خفيف جداً في الخلفية */
+            background: radial-gradient(circle at 50% 50%, #fff 0%, #e4e4e7 100%);
+        }
+
+        /* الهيدر المتجاوب */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1.5rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: rgba(244, 244, 245, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .logo {
+            font-weight: 900;
+            font-size: 1.5rem;
+            color: var(--text-main);
+            letter-spacing: -1px;
+        }
+
+        .logo span { color: var(--accent); }
+
+        nav ul {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-weight: 500;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background-color: var(--accent);
+            transition: 0.3s;
+        }
+
+        nav a:hover::after { width: 100%; }
+        nav a:hover { color: var(--accent); }
+
+        /* إخفاء القائمة في الموبايل وتبديلها بزر (تبسيط للكود) */
+        @media (max-width: 768px) {
+            nav ul { display: none; } /* يمكن إضافة قائمة منسدلة هنا */
+            .logo { font-size: 1.2rem; }
+        }
+
+        /* تنسيق الأقسام العام */
+        section {
+            padding: 80px 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h2 {
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            text-align: center;
+            color: var(--text-main);
+            position: relative;
+            display: inline-block;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh; /* ملء الشاشة */
+            display: flex;
+            align-items: center;
+            justify-content: center; /* توسيط المحتوى */
+            text-align: center;
+            padding-top: 80px;
+        }
+
+        .hero-content {
+            z-index: 2;
+            max-width: 800px;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 8vw, 5rem); /* خط يتغير حجمه بذكاء */
+            line-height: 1.1;
+            font-weight: 900;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, var(--text-main) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: clamp(1rem, 4vw, 1.25rem);
+            color: var(--text-secondary);
+            margin-bottom: 2.5rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .btn-primary {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            background: var(--text-main);
+            color: #fff;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+            background: var(--accent);
+        }
+
+        /* نظام الشبكة (Grid System) للأيباد والكمبيوتر والهاتف */
+        .grid-container {
+            display: grid;
+            /* هذا السطر السحري يجعلها متجاوبة تلقائياً */
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        /* الكروت (الخدمات والمتجر) */
+        .card {
+            background: var(--glass-card);
+            border: 1px solid var(--glass-border);
+            padding: 2.5rem;
+            border-radius: 24px;
+            backdrop-filter: blur(10px);
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease;
+            text-align: right;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            background: rgba(255, 255, 255, 0.85);
+        }
+
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+        }
+
+        .card h3 { margin-bottom: 1rem; font-size: 1.5rem; }
+        .card p { color: var(--text-secondary); font-size: 0.95rem; }
+
+        /* معرض الأعمال */
+        .portfolio-grid {
+            display: grid;
+            /* في الموبايل عمود واحد، في التابلت عمودين، في الكمبيوتر 3 */
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .project-item {
+            position: relative;
+            border-radius: 24px;
+            overflow: hidden;
+            aspect-ratio: 4/3; /* يحافظ على نسبة الصورة */
+            box-shadow: var(--shadow);
+            cursor: pointer;
+        }
+
+        .project-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .project-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 2rem;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            color: #fff;
+            transform: translateY(20px);
+            opacity: 0;
+            transition: 0.4s;
+        }
+
+        .project-item:hover img { transform: scale(1.05); }
+        .project-item:hover .project-info { transform: translateY(0); opacity: 1; }
+
+        /* منطقة الحجز (Booking) */
+        .booking-section {
+            background: #fff;
+            border-radius: 30px;
+            padding: 3rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 5rem;
+            display: flex;
+            flex-wrap: wrap; /* ينزل تحت بعض في الموبايل */
+            gap: 3rem;
+        }
+
+        .booking-info, .booking-form { flex: 1; min-width: 300px; }
+
+        .availability-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 16px;
+            background: #ecfdf5;
+            color: #059669;
+            border-radius: 50px;
+            font-weight: bold;
+            margin-bottom: 2rem;
+            border: 1px solid #a7f3d0;
+        }
+
+        .dot { width: 10px; height: 10px; background: #10b981; border-radius: 50%; animation: pulse 2s infinite; }
+
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+
+        input, textarea {
+            width: 100%;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid #e4e4e7;
+            border-radius: 12px;
+            background: #fafafa;
+            transition: 0.3s;
+            font-family: inherit;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        /* زر التحميل العائم (CV) */
+        .floating-cv {
+            position: fixed;
+            bottom: 30px;
+            left: 30px; /* لليسار للغة العربية */
+            background: var(--text-main);
+            color: #fff;
+            padding: 15px 25px;
+            border-radius: 50px;
+            text-decoration: none;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        
+        .floating-cv:hover { transform: scale(1.05); background: var(--accent); }
+
+        /* تحسينات للشاشات الصغيرة جداً (Mobiles) */
+        @media (max-width: 480px) {
+            h2 { font-size: 1.8rem; }
+            section { padding: 60px 5%; }
+            .booking-section { padding: 1.5rem; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container"></div>
+
+    <a href="#" class="floating-cv">
+        <i class="fas fa-download"></i> تحميل CV
+    </a>
+
+    <header>
+        <div class="logo">DESIGN<span>STUDIO</span>.</div>
+        <nav>
+            <ul>
+                <li><a href="#services">الخدمات</a></li>
+                <li><a href="#portfolio">المعرض</a></li>
+                <li><a href="#store">المتجر</a></li>
+                <li><a href="#booking">حجز موعد</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>التصميم ليس مجرد شكل،<br>بل هو <span style="color: var(--accent);">تجربة.</span></h1>
+            <p>مصممة جرافيك متخصصة في خلق هويات بصرية ثلاثية الأبعاد وتجارب مستخدم لا تُنسى.</p>
+            <a href="#portfolio" class="btn-primary">استكشف أعمالي</a>
+        </div>
+    </section>
+
+    <section id="services">
+        <h2>مجالات الإبداع</h2>
+        <div class="grid-container">
+            <div class="card" data-tilt>
+                <div class="card-icon"><i class="fas fa-pen-nib"></i></div>
+                <h3>Brand Identity</h3>
+                <p>صياغة هوية بصرية كاملة تنقل رسالة علامتك التجارية بوضوح وقوة.</p>
+            </div>
+            <div class="card" data-tilt>
+                <div class="card-icon"><i class="fas fa-cube"></i></div>
+                <h3>3D Visualization</h3>
+                <p>تحويل المنتجات والأفكار إلى واقع ثلاثي الأبعاد مذهل للعروض التجارية.</p>
+            </div>
+            <div class="card" data-tilt>
+                <div class="card-icon"><i class="fas fa-layer-group"></i></div>
+                <h3>UI/UX Design</h3>
+                <p>تصميم واجهات مواقع وتطبيقات تركز على جمالية الشكل وسهولة الاستخدام.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="portfolio">
+        <h2>معرض الأعمال</h2>
+        <div class="portfolio-grid">
+            <div class="project-item">
+                <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Project">
+                <div class="project-info">
+                    <h3>مشروع "ألفا" التقني</h3>
+                    <p>هوية بصرية كاملة + 3D</p>
+                </div>
+            </div>
+            <div class="project-item">
+                <img src="https://images.unsplash.com/photo-1633356122544-f134324a6cee?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Project">
+                <div class="project-info">
+                    <h3>تصميم تطبيق مالي</h3>
+                    <p>UI/UX Design</p>
+                </div>
+            </div>
+            <div class="project-item">
+                <img src="https://images.unsplash.com/photo-1558655146-d09347e92766?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Project">
+                <div class="project-info">
+                    <h3>حملة إعلانية</h3>
+                    <p>Social Media & Art Direction</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="store">
+        <h2>متجر الأصول الرقمية</h2>
+        <div class="grid-container">
+            <div class="card" data-tilt>
+                <img src="https://via.placeholder.com/300x200/eee/ccc?text=Mockup+Pack" style="width:100%; border-radius:12px; margin-bottom:15px;" alt="Product">
+                <h3>حزمة موك-آب زجاجية</h3>
+                <p style="margin-bottom: 10px;">مثالية لعرض التطبيقات</p>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-weight:bold; font-size:1.2rem;">$25.00</span>
+                    <button style="padding:8px 20px; background:var(--text-main); color:#fff; border:none; border-radius:8px; cursor:pointer;">شراء</button>
+                </div>
+            </div>
+            <div class="card" data-tilt>
+                <img src="https://via.placeholder.com/300x200/eee/ccc?text=3D+Icons" style="width:100%; border-radius:12px; margin-bottom:15px;" alt="Product">
+                <h3>أيقونات 3D للمواقع</h3>
+                <p style="margin-bottom: 10px;">+100 أيقونة عالية الدقة</p>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-weight:bold; font-size:1.2rem;">$18.00</span>
+                    <button style="padding:8px 20px; background:var(--text-main); color:#fff; border:none; border-radius:8px; cursor:pointer;">شراء</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="booking">
+        <div class="booking-section">
+            <div class="booking-info">
+                <h2>لنعمل سوياً</h2>
+                <div class="availability-badge">
+                    <div class="dot"></div>
+                    متاحة لاستقبال مشاريع جديدة
+                </div>
+                <p style="color: var(--text-secondary); margin-bottom: 2rem;">
+                    ساعات العمل: الأحد - الخميس<br>
+                    09:00 صباحاً - 05:00 مساءً
+                </p>
+                <div style="font-size: 1.1rem; font-weight: bold;">
+                    <i class="fas fa-envelope" style="color: var(--accent); margin-left: 10px;"></i>
+                    hello@designer-studio.com
+                </div>
+            </div>
+            <div class="booking-form">
+                <form>
+                    <input type="text" placeholder="الاسم الكامل">
+                    <input type="email" placeholder="البريد الإلكتروني">
+                    <select style="width: 100%; padding: 1rem; margin-bottom: 1rem; border: 1px solid #e4e4e7; border-radius: 12px; background: #fafafa;">
+                        <option>نوع المشروع</option>
+                        <option>هوية بصرية</option>
+                        <option>تصميم موقع</option>
+                        <option>أخرى</option>
+                    </select>
+                    <textarea rows="4" placeholder="تفاصيل المشروع..."></textarea>
+                    <button class="btn-primary" style="width: 100%; border: none; cursor: pointer;">إرسال الطلب</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.7.0/vanilla-tilt.min.js"></script>
+
+    <script>
+        // تفعيل حركة الكروت
+        VanillaTilt.init(document.querySelectorAll(".card"), {
+            max: 5, /* حركة خفيفة جداً لتبدو احترافية */
+            speed: 400,
+            glare: true,
+            "max-glare": 0.2,
+            scale: 1.02
+        });
+
+        // 3D Background - Clean & Soft Style
+        const scene = new THREE.Scene();
+        // لون الضباب لدمج العناصر مع الخلفية
+        scene.fog = new THREE.Fog(0xf4f4f5, 10, 50);
+
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true }); // Antialias مهم للنعومة
+        
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        // إضاءة ناعمة (Studio Lighting)
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+        scene.add(ambientLight);
+
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 0.5);
+        directionalLight.position.set(10, 10, 10);
+        scene.add(directionalLight);
+
+        const directionalLight2 = new THREE.DirectionalLight(0x6366f1, 0.4); // ضوء أزرق خافت
+        directionalLight2.position.set(-10, -10, -5);
+        scene.add(directionalLight2);
+
+        // إضافة أشكال هندسية ناعمة (Torus & Spheres)
+        const shapes = [];
+
+        // خامة "مطاطية" أو "طينية" (Matte Material)
+        const material = new THREE.MeshStandardMaterial({ 
+            color: 0xffffff, 
+            roughness: 0.4,
+            metalness: 0.1,
+        });
+
+        // الشكل 1
+        const geometry1 = new THREE.TorusGeometry(10, 3, 16, 100);
+        const torus = new THREE.Mesh(geometry1, material);
+        torus.position.set(15, 0, -20);
+        scene.add(torus);
+        shapes.push(torus);
+
+        // الشكل 2
+        const geometry2 = new THREE.SphereGeometry(6, 32, 32);
+        const sphere = new THREE.Mesh(geometry2, material);
+        sphere.position.set(-15, 8, -25);
+        scene.add(sphere);
+        shapes.push(sphere);
+
+        // الشكل 3 (صغير)
+        const geometry3 = new THREE.IcosahedronGeometry(4, 0);
+        const ico = new THREE.Mesh(geometry3, material);
+        ico.position.set(-10, -10, -15);
+        scene.add(ico);
+        shapes.push(ico);
+
+        camera.position.z = 20;
+
+        // التحريك
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // دوران بطيء وناعم
+            torus.rotation.x += 0.003;
+            torus.rotation.y += 0.002;
+
+            sphere.rotation.y -= 0.002;
+            sphere.position.y += Math.sin(Date.now() * 0.001) * 0.02; // حركة طفو
+
+            ico.rotation.x -= 0.005;
+            ico.rotation.z -= 0.005;
+
+            // تحريك الكاميرا بناءً على الماوس (Parallax بسيط)
+            // camera.position.x += (mouseX - camera.position.x) * 0.05;
+            
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        // التجاوب مع تغيير حجم الشاشة
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
